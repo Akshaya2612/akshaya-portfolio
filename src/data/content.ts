@@ -247,15 +247,14 @@ export const building = {
       ],
     },
     {
-      name: "Movie Comparer",
-      desc: "A playful frontend project from my early web-development years: compare films, explore differences, and make the case for what to watch next.",
-      how: "Frontend · React · API-driven UI",
-      tags: ["Earlier work", "Frontend"],
-      previewImage: "movie-comparer",
-      previewImageLink: "https://akshayaj1997.github.io/movie-comparer/",
+      name: "Beat Recommender",
+      desc: "Play a few seconds of any song and get ten songs from a catalog of 273,000+ tracks that sound like it: same groove, tempo feel, and texture, from the audio alone. Our first model quietly learned tempo instead of sound, so we retrained it on harder pairs and genre agreement went from 0.32 to 0.48.",
+      how: "MERT audio embeddings · trained PyTorch head · FAISS search · Gradio on Hugging Face",
+      tags: ["AI/ML", "Team project"],
+      embed: "https://huggingface.co/spaces/akshayaGPT/beat-recommender",
       links: [
-        { label: "Live demo", url: "https://akshayaj1997.github.io/movie-comparer/" },
-        { label: "GitHub", url: "https://github.com/akshayaj1997/movie-comparer" },
+        { label: "Live demo", url: "https://huggingface.co/spaces/akshayaGPT/beat-recommender" },
+        { label: "GitHub", url: "https://github.com/Akshaya2612/Beat-Recommender" },
       ],
     },
     // Add the next project here. Ship it with a real link or not at all.
