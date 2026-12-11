@@ -1,6 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { MapContainer, TileLayer, Polyline, CircleMarker } from "react-leaflet";
-import movieComparerGif from "./images/Movie Comparer.gif";
 import cookiesImage from "./images/cookies.gif";
 import booksImage from "./images/books.jpg";
 import boardGameImage from "./images/board_game.jpg";
@@ -229,8 +228,7 @@ function Building() {
             <h3>{c.name}</h3>
             <p>{c.desc}</p>
             <p className="how">{c.how}</p>
-            {"previewImage" in c && c.previewImage === "movie-comparer" && <a className="project-preview-link" href={c.previewImageLink} target="_blank" rel="noreferrer"><img className="project-preview" src={movieComparerGif} alt="Animated preview of Movie Comparer. Open live project." loading="lazy" /></a>}
-            {"embed" in c && c.embed && <iframe className="project-preview" src={c.embed} title={`${c.name} interactive preview`} loading="lazy" allow="clipboard-write" />}
+            {"embed" in c && c.embed && <iframe className="project-preview" src={c.embed} title={`${c.name} interactive preview`} loading="lazy" allow="clipboard-write; microphone" />}
             <div className="links">
               {c.links.map(l => <a key={l.label} href={l.url} target="_blank" rel="noreferrer">{l.label} ↗</a>)}
             </div>
