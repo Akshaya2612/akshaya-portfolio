@@ -99,7 +99,7 @@ export type CaseStudy = {
     before: string;       // what hurt
     change: string;       // what I changed
     result: { value: string; label: string };
-    sketch?: "warehouse"; // optional small before/after drawing next to the title
+    sketch?: "warehouse" | "gates" | "migration" | "medic"; // small before/after drawing next to the title
   };
   contribution: string; // My contribution
   outcome: string;      // The result
@@ -146,6 +146,7 @@ export const systemsWork = {
         before: "Self-service was fast, until a workflow set up the wrong way broke something in production.",
         change: "Two quick sign-offs: once when a workflow is created, and again before any change goes out.",
         result: { value: "8 wk → 1 wk", label: "to set up and approve a workflow" },
+        sketch: "gates",
       },
       kind: "engineering",
       title: "Governance built into the path",
@@ -170,6 +171,7 @@ export const systemsWork = {
         before: "Nobody wanted to move until the new platform could do everything the old code did.",
         change: "I found what was missing, built it first, and wrote a manual teams could follow on their own.",
         result: { value: "3–4 h → 3–4 min", label: "per registry change" },
+        sketch: "migration",
       },
       kind: "product",
       title: "Forty workflows, from code to configuration",
@@ -202,6 +204,7 @@ export const systemsWork = {
         before: "A five-minute fix to a health worker's form took weeks to months to reach their phones.",
         change: "AI drafts the change, a clinician signs off, and nothing ships that a person didn't approve.",
         result: { value: "Track winner", label: "Medic Mobile track, top 4" },
+        sketch: "medic",
       },
     },
   ] as CaseStudy[],

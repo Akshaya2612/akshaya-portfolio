@@ -163,34 +163,95 @@ function ExperienceTrackRecord() {
 }
 
 // Small hand-drawn before/after sketches for the case studies. Drawn inline so they use the page's handwriting font.
-function CaseSketch({ kind }: { kind: "warehouse" }) {
-  if (kind !== "warehouse") return null;
-  const boxes = Array.from({ length: 13 }, (_, i) => ({ x: 8 + (i % 5) * 25, y: 30 + Math.floor(i / 5) * 22, r: ((i * 37) % 7) - 3 }));
+type SketchKind = "warehouse" | "gates" | "migration" | "medic";
+const INK = "#2b2d33", RED = "#b85a22", GREEN = "#1f8a4c", DGREEN = "#1f4a2e", YEL = "#fdf3b8", MINT = "#dcf3e3", BLUE = "#dcecfb";
+
+function SketchBefore({ kind }: { kind: SketchKind }) {
+  if (kind === "warehouse") {
+    return <>{Array.from({ length: 13 }, (_, i) => {
+      const x = 8 + (i % 5) * 25, y = 30 + Math.floor(i / 5) * 22, r = ((i * 37) % 7) - 3;
+      return <g key={i} transform={`rotate(${r} ${x + 10} ${y + 8})`}><rect x={x} y={y} width="20" height="16" rx="2" fill={YEL} stroke={INK} strokeWidth="1.3" /><path d={`M${x + 4} ${y + 9} q3 -4 6 0 t6 0`} fill="none" stroke={RED} strokeWidth="1.2" strokeLinecap="round" /></g>;
+    })}</>;
+  }
+  if (kind === "gates") {
+    // a self-service workflow running straight into production, and breaking it
+    return <>
+      {[0, 1, 2].map(i => <rect key={i} x={10 + i * 30} y={50} width="22" height="18" rx="2" fill={YEL} stroke={INK} strokeWidth="1.3" />)}
+      <path d="M32 59 h8 M62 59 h8 M92 59 h10" stroke={INK} strokeWidth="1.3" />
+      <rect x="104" y="44" width="28" height="30" rx="3" fill="#fde2d6" stroke={RED} strokeWidth="1.5" />
+      <text x="107" y="40" className="sk-tiny">prod</text>
+      <path d="M112 50 l12 18 M124 50 l-12 18" stroke={RED} strokeWidth="2.6" strokeLinecap="round" />
+    </>;
+  }
+  if (kind === "migration") {
+    // a messy pile of code files
+    return <>{[[12, 52, -8], [34, 40, 6], [58, 54, -3], [82, 38, 9], [104, 52, -6], [46, 66, 4], [72, 66, -9]].map(([x, y, r], i) =>
+      <g key={i} transform={`rotate(${r} ${x + 11} ${y + 13})`}><path d={`M${x} ${y} h16 l6 6 v20 h-22 z`} fill="#fff" stroke={INK} strokeWidth="1.3" /><text x={x + 3} y={y + 18} className="sk-code">{"</>"}</text></g>)}
+      <text x="22" y="34" className="sk-tiny">×40</text>
+    </>;
+  }
+  // medic: corrections bouncing back and forth by email
+  return <>
+    {[[14, 40], [80, 66]].map(([x, y], i) => <g key={i}><rect x={x} y={y} width="34" height="22" rx="2" fill="#fff" stroke={INK} strokeWidth="1.3" /><path d={`M${x} ${y} l17 12 l17 -12`} fill="none" stroke={INK} strokeWidth="1.3" /></g>)}
+    <path d="M50 46 C 72 40, 86 46, 94 62" fill="none" stroke={RED} strokeWidth="1.5" strokeLinecap="round" markerEnd="url(#sk-arrow-red)" />
+    <path d="M78 84 C 56 92, 38 86, 30 66" fill="none" stroke={RED} strokeWidth="1.5" strokeLinecap="round" markerEnd="url(#sk-arrow-red)" />
+    <text x="54" y="74" className="sk-tiny">↻</text>
+  </>;
+}
+
+function SketchAfter({ kind }: { kind: SketchKind }) {
+  if (kind === "warehouse") {
+    return <g transform="rotate(-2 240 62)"><rect x="204" y="34" width="72" height="54" rx="3" fill={MINT} stroke={DGREEN} strokeWidth="1.5" /><path d="M222 62 l10 10 l22 -24" fill="none" stroke={GREEN} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></g>;
+  }
+  if (kind === "gates") {
+    // the same workflow, with two approval stamps on it
+    return <>
+      <rect x="206" y="44" width="68" height="36" rx="3" fill={MINT} stroke={DGREEN} strokeWidth="1.5" />
+      {[[222, 62], [258, 62]].map(([cx, cy], i) => <g key={i} transform={`rotate(${i ? 8 : -10} ${cx} ${cy})`}><circle cx={cx} cy={cy} r="12" fill="#fff" stroke={GREEN} strokeWidth="2" /><path d={`M${cx - 6} ${cy} l4 5 l8 -9`} fill="none" stroke={GREEN} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></g>)}
+    </>;
+  }
+  if (kind === "migration") {
+    // a tidy stack of config cards, plus the manual
+    return <>
+      {[0, 1, 2].map(i => <rect key={i} x={206 + i * 3} y={40 + i * 6} width="40" height="30" rx="2" fill={i === 2 ? MINT : "#fff"} stroke={DGREEN} strokeWidth="1.4" />)}
+      <path d="M218 62 h22 M218 68 h16" stroke={DGREEN} strokeWidth="1.3" strokeLinecap="round" />
+      <g transform="rotate(6 268 62)"><rect x="256" y="44" width="22" height="30" rx="2" fill={BLUE} stroke={INK} strokeWidth="1.4" /><path d="M261 52 h12 M261 58 h12 M261 64 h8" stroke={INK} strokeWidth="1.1" strokeLinecap="round" /></g>
+    </>;
+  }
+  // medic: a signed change landing on a health worker's phone
+  return <>
+    <rect x="232" y="32" width="30" height="54" rx="5" fill="#fff" stroke={INK} strokeWidth="1.5" />
+    <path d="M241 60 l5 6 l11 -13" fill="none" stroke={GREEN} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M204 72 c4 -10 8 8 12 -2 s6 -8 10 0" fill="none" stroke="var(--accent)" strokeWidth="1.6" strokeLinecap="round" />
+    <path d="M204 80 h22" stroke={INK} strokeWidth="1" />
+  </>;
+}
+
+const SKETCH_TEXT: Record<SketchKind, { aria: string; before: [string, string]; after: [string, string] }> = {
+  warehouse: { aria: "Before: 13 services, each edited by hand. After: one small review to approve.", before: ["13 hand edits,", "7–8 h deploy each"], after: ["1 short review,", "then go"] },
+  gates: { aria: "Before: a workflow went straight to production and broke it. After: the same workflow with two approval stamps.", before: ["straight to prod,", "and it broke"], after: ["two quick", "sign-offs"] },
+  migration: { aria: "Before: a messy pile of about 40 workflows written as code. After: tidy configuration cards and a manual.", before: ["~40 workflows", "stuck in code"], after: ["config + a", "manual"] },
+  medic: { aria: "Before: corrections bouncing back and forth by email for weeks. After: a clinician signs and the change ships.", before: ["email loops,", "weeks to months"], after: ["clinician signs,", "then it ships"] },
+};
+
+function CaseSketch({ kind }: { kind: SketchKind }) {
+  const t = SKETCH_TEXT[kind];
   return (
-    <svg className="case-sketch" viewBox="0 0 290 150" role="img" aria-label="Before: 13 services, each edited by hand. After: one small review to approve.">
+    <svg className="case-sketch" viewBox="0 0 290 150" role="img" aria-label={t.aria}>
       <defs>
         <filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="3" /><feDisplacementMap in="SourceGraphic" scale="1.6" /></filter>
         <marker id="sk-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="var(--accent)" strokeWidth="1.8" strokeLinecap="round" /></marker>
+        <marker id="sk-arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke={RED} strokeWidth="1.8" strokeLinecap="round" /></marker>
       </defs>
       <text x="8" y="18" className="sk-label">before</text>
-      <g filter="url(#wobble)">
-        {boxes.map((b, i) => (
-          <g key={i} transform={`rotate(${b.r} ${b.x + 10} ${b.y + 8})`}>
-            <rect x={b.x} y={b.y} width="20" height="16" rx="2" fill="#fdf3b8" stroke="#2b2d33" strokeWidth="1.3" />
-            <path d={`M${b.x + 4} ${b.y + 9} q3 -4 6 0 t6 0`} fill="none" stroke="#b85a22" strokeWidth="1.2" strokeLinecap="round" />
-          </g>
-        ))}
-      </g>
-      <text x="8" y="116" className="sk-note">13 hand edits,</text>
-      <text x="8" y="134" className="sk-note">7–8 h deploy each</text>
-      <path d="M140 62 C 158 48, 176 48, 194 60" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" markerEnd="url(#sk-arrow)" filter="url(#wobble)" />
       <text x="206" y="18" className="sk-label">after</text>
-      <g filter="url(#wobble)" transform="rotate(-2 240 62)">
-        <rect x="204" y="34" width="72" height="54" rx="3" fill="#dcf3e3" stroke="#1f4a2e" strokeWidth="1.5" />
-        <path d="M222 62 l10 10 l22 -24" fill="none" stroke="#1f8a4c" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-      </g>
-      <text x="206" y="116" className="sk-note">1 short review,</text>
-      <text x="206" y="134" className="sk-note">then go</text>
+      <g filter="url(#wobble)"><SketchBefore kind={kind} /></g>
+      <path d="M140 62 C 158 48, 176 48, 194 60" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" markerEnd="url(#sk-arrow)" filter="url(#wobble)" />
+      <g filter="url(#wobble)"><SketchAfter kind={kind} /></g>
+      <text x="8" y="116" className="sk-note">{t.before[0]}</text>
+      <text x="8" y="134" className="sk-note">{t.before[1]}</text>
+      <text x="206" y="116" className="sk-note">{t.after[0]}</text>
+      <text x="206" y="134" className="sk-note">{t.after[1]}</text>
     </svg>
   );
 }

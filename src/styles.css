@@ -654,3 +654,5 @@ iframe.project-preview { height: 450px; background: #fff; }
 .case-head { align-items: center; }
 .case-sketch { width: 15.5rem; justify-self: end; margin-right: -.6rem; }
 @media (max-width: 760px) { .case-sketch { justify-self: start; margin-right: 0; } }
+.case-sketch .sk-tiny { font-family: "Caveat", cursive; font-weight: 700; font-size: 13px; fill: var(--muted); }
+.case-sketch .sk-code { font-family: "JetBrains Mono", monospace; font-size: 7px; fill: #5c6070; }
