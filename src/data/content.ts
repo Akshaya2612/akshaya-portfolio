@@ -99,6 +99,7 @@ export type CaseStudy = {
     before: string;       // what hurt
     change: string;       // what I changed
     result: { value: string; label: string };
+    sketch?: "warehouse"; // optional small before/after drawing next to the title
   };
   contribution: string; // My contribution
   outcome: string;      // The result
@@ -121,6 +122,7 @@ export const systemsWork = {
         before: "Every launch meant engineers hand-editing settings in 13 services, then a 7–8 hour deploy for each.",
         change: "The settings now write themselves. A person only reviews and approves a short, one-line-per-site change.",
         result: { value: "6 wk → 3 wk", label: "to get a new site ready" },
+        sketch: "warehouse",
       },
       kind: "engineering",
       title: "Configuration as a platform",

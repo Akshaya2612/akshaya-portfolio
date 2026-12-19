@@ -643,3 +643,11 @@ section[id], footer[id], header[id] { scroll-margin-top: 4.5rem; }
 @media (max-width: 760px) { .hero-badge { white-space: normal; width: max-content; max-width: 10.5rem; left: 100%; bottom: 25%; line-height: 1.1; } }
 /* live Hugging Face demos: tall enough to actually use inside the card */
 iframe.project-preview { height: 450px; background: #fff; }
+/* small before/after sketches next to case-study titles */
+.case-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem; align-items: end; max-width: 52rem; }
+.case-sketch { width: 17rem; height: auto; display: block; }
+.case-sketch .sk-label { font-family: "Caveat", cursive; font-weight: 700; font-size: 17px; fill: var(--accent); }
+.case-sketch .sk-note { font-family: "Caveat", cursive; font-weight: 700; font-size: 15px; fill: var(--muted); }
+.motion .case-study:not(.is-in) .case-sketch { opacity: 0; }
+.motion .case-study.is-in .case-sketch { animation: fade-up .6s ease .2s backwards; }
+@media (max-width: 760px) { .case-head { grid-template-columns: 1fr; gap: .8rem; } .case-sketch { width: 15rem; } }
