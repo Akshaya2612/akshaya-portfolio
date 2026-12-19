@@ -1,5 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { MapContainer, TileLayer, Polyline, CircleMarker } from "react-leaflet";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import cookiesImage from "./images/cookies.gif";
 import booksImage from "./images/books.jpg";
 import boardGameImage from "./images/board_game.jpg";
@@ -8,8 +7,8 @@ import travellingImage from "./images/travelling.jpg";
 import amazonPhoto from "./images/amazon.jpg";
 import portrait from "./images/portrait.jpg";
 import {
-  identity, story, writing, building, contact, offClock, technicalProfile,
-  experience, systemsWork, systemsDomains, leadership, stack, Post, Experience, CaseStudy,
+  identity, story, writing, building, contact, offClock, earlierRoles,
+  experience, systemsWork, Post, Experience, CaseStudy,
 } from "./data/content";
 
 // ================= tiny hash router for posts =================
@@ -25,7 +24,7 @@ function useRoute() {
 }
 
 // Single scrolling page: sections are anchors; this tracks which one is in view for the nav.
-const SECTIONS = [["top", "Home"], ["work", "Work"], ["how-i-build", "How I build"], ["experience", "Experience"], ["lab", "Lab & Writing"], ["about", "About"]] as const;
+const SECTIONS = [["top", "Home"], ["work", "Work"], ["lab", "Rabbit holes"], ["experience", "Experience"], ["about", "About"]] as const;
 function useActiveSection() {
   const [active, setActive] = useState("top");
   useEffect(() => {
@@ -52,14 +51,80 @@ function Eyebrow({ children }: { children: ReactNode }) {
   return <p className="eyebrow">{children}</p>;
 }
 
+// ================= motion =================
+// Splits text so each word (or letter) can rise in. Screen readers get the plain text once.
+function Words({ text, by = "word" }: { text: string; by?: "word" | "char" }) {
+  const parts = by === "char" ? Array.from(text) : text.split(" ");
+  return (
+    <span className="split">
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {parts.map((part, i) => <span key={i}><span className="w-mask"><span className="w" style={{ "--i": i } as CSSProperties}>{part}</span></span>{by === "word" && i < parts.length - 1 ? " " : ""}</span>)}
+      </span>
+    </span>
+  );
+}
+
+// Adds .is-in to every [data-reveal] element as it scrolls into view, and .scrolled to <html> past the hero.
+// With reduced motion (or no IntersectionObserver) nothing is hidden: the .motion class is never added.
+function useMotion(key: string | null) {
+  useEffect(() => {
+    const root = document.documentElement;
+    const onScroll = () => root.classList.toggle("scrolled", window.scrollY > 140);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let io: IntersectionObserver | undefined;
+    if (!reduce && "IntersectionObserver" in window) {
+      root.classList.add("motion");
+      io = new IntersectionObserver(entries => entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add("is-in"); io?.unobserve(e.target); }
+      }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+      document.querySelectorAll("[data-reveal]").forEach(el => io?.observe(el));
+    }
+    return () => { io?.disconnect(); window.removeEventListener("scroll", onScroll); };
+  }, [key]);
+}
+
+// The portrait leans a few degrees toward the cursor, on devices with a mouse only.
+function TiltPortrait({ src, alt }: { src: string; alt: string }) {
+  const ref = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const img = ref.current;
+    if (!img || !window.matchMedia("(pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    const onMove = (e: PointerEvent) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const r = img.getBoundingClientRect();
+        const dx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2)));
+        const dy = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (window.innerHeight / 2)));
+        img.style.transform = `perspective(900px) rotateY(${dx * 9}deg) rotateX(${-dy * 7}deg) translate(${dx * 6}px, ${dy * 6}px)`;
+      });
+    };
+    window.addEventListener("pointermove", onMove);
+    return () => { window.removeEventListener("pointermove", onMove); cancelAnimationFrame(frame); };
+  }, []);
+  return <img ref={ref} className="hero-portrait" src={src} alt={alt} width="640" height="640" />;
+}
+
+function ResumeLink({ className, children }: { className: string; children: ReactNode }) {
+  // Until a résumé is set in content.ts, this falls back to LinkedIn so the button never leads nowhere.
+  return identity.resume
+    ? <a className={className} href={identity.resume} target="_blank" rel="noreferrer">{children}</a>
+    : <a className={className} href={identity.linkedin} target="_blank" rel="noreferrer">View LinkedIn</a>;
+}
+const mailHref = identity.email ? `mailto:${identity.email}` : "#contact";
+
 function Nav() {
   const active = useActiveSection();
   return (
     <nav className="nav">
-      <a className="nav-name" href="#top">AJ</a>
+      <a className="nav-name" href="#top">Akshaya</a>
       <div className="nav-links">
-        {SECTIONS.map(([id, label]) => <a key={id} aria-current={active === id ? "page" : undefined} href={`#${id}`}>{label}</a>)}
+        {SECTIONS.filter(([id]) => id !== "top").map(([id, label]) => <a key={id} aria-current={active === id ? "page" : undefined} href={`#${id}`}>{label}</a>)}
       </div>
+      <ResumeLink className="nav-cta">Download résumé</ResumeLink>
     </nav>
   );
 }
@@ -68,54 +133,20 @@ function Hero() {
   return (
     <header className="hero hero-with-portrait" id="top">
       <div className="hero-copy">
-        <p className="welcome">{identity.welcome}</p>
-        <h1>{identity.tagline}</h1>
-        <p className="hook">{identity.hook}</p>
-        <p className="hero-sub hero-sub-short">{identity.sub}</p>
-        <p className="hero-name">{identity.name}</p>
-        <div className="hero-links"><a href="#work">See the work →</a><a href="#how-i-build">How I build →</a></div>
+        <p className="hero-hello">{identity.hello}</p>
+        <h1 data-reveal><Words text={identity.headline} /></h1>
+        <p className="hero-intro">{identity.intro}</p>
+        <div className="hero-ctas">
+          <ResumeLink className="btn-primary">Download résumé</ResumeLink>
+          <a className="btn-sticky" href={mailHref}>Email me →</a>
+        </div>
+        <p className="hero-roles">{identity.roles}</p>
       </div>
-      <img className="hero-portrait" src={portrait} alt={identity.name} width="640" height="640" />
+      <div className="hero-photo">
+        <TiltPortrait src={portrait} alt={identity.name} />
+        <span className="hero-badge">{identity.badge}</span>
+      </div>
     </header>
-  );
-}
-
-function Terminal() {
-  const [command, setCommand] = useState("");
-  const [output, setOutput] = useState<string[]>([
-    "SYSTEMS CONSOLE // READY",
-    "Type a directive below to inspect the portfolio.",
-  ]);
-  const run = (value: string) => {
-    const cmd = value.trim().toLowerCase();
-    if (cmd === "clear") {
-      setOutput([]);
-      setCommand("");
-      return;
-    }
-    const responses: Record<string, string[]> = {
-      help: ["Available CLI directives:", "• akshaya.status : Ingest current portfolio stats", "• stack         : Print verified production languages & tools", "• contact       : Print public routing links", "• clear         : Flush current display buffers"],
-      "akshaya.status": ["TELEMETRY // NOMINAL", "systems shaped: platform workflows · distributed services · applied AI", "current focus: master's at UW Foster · product judgment · technical strategy"],
-      stack: ["LANGUAGES  // Python · Java · TypeScript · C# · SQL", "CLOUD      // Lambda · Step Functions · DynamoDB · EventBridge · S3 · CDK", "SYSTEMS    // REST · CI/CD · test automation · CloudWatch · RAG"],
-      contact: ["PUBLIC ROUTES", "linkedin  → linkedin.com/in/akshaya-jonnalagadda-00a30615", "github    → github.com/Akshaya2612"],
-    };
-    setOutput(responses[cmd] ?? [`command not found: ${cmd || "(empty)"}`, "Type help for available directives."]);
-    setCommand("");
-  };
-  return <section className="terminal-shell" aria-label="Interactive portfolio terminal">
-    <div className="terminal-bar"><span className="terminal-dot red" /><span className="terminal-dot yellow" /><span className="terminal-dot green" /><span className="terminal-title">akshaya@systems:~</span></div>
-    <div className="terminal-body"><p><span className="prompt">$</span> status --now</p><form onSubmit={event => { event.preventDefault(); run(command); }}><label><span className="prompt">$</span><input value={command} onChange={event => setCommand(event.target.value)} placeholder="enter directive" aria-label="Terminal command" /></label></form><div className="terminal-output">{output.map((line, i) => <p key={`${line}-${i}`}>{line}</p>)}</div><p className="terminal-directives">Available CLI directives: <button type="button" onClick={() => run("help")}>help</button> · <button type="button" onClick={() => run("akshaya.status")}>akshaya.status</button> · <button type="button" onClick={() => run("stack")}>stack</button> · <button type="button" onClick={() => run("contact")}>contact</button> · <button type="button" onClick={() => run("clear")}>clear</button></p></div>
-  </section>;
-}
-
-function TechnicalProfile() {
-  return (
-    <section id="signal" className="section technical-profile">
-      <Eyebrow>{technicalProfile.chapter}</Eyebrow>
-      <h2>{technicalProfile.title}</h2>
-      <p className="section-sub">{technicalProfile.sub}</p>
-      <div className="capability-grid">{systemsDomains.map(domain => <article className="capability" key={domain.title}><span className="capability-marker">+</span><h3>{domain.title}</h3><p>{domain.summary}</p></article>)}</div>
-    </section>
   );
 }
 
@@ -127,59 +158,58 @@ function Logo({ stop }: { stop: Experience }) {
 }
 
 function ExperienceTrackRecord() {
-  return <section id="experience" className="section track-record"><Eyebrow>Roles & responsibilities</Eyebrow><div className="track-list">{experience.stops.map(stop => <article className="track-card" key={stop.id}><div className="track-meta"><Logo stop={stop} /><span className="track-dates">{stop.dates}</span><strong>{stop.title}</strong><b>{stop.company}</b><small>{stop.city}</small></div><div className="track-content"><span className="track-kicker">ROLE FOCUS</span><h3>{stop.summary}</h3><p>{stop.owned}</p>{stop.id === "amazon-platforms" && <a className="role-work-link" href="#work">Read the case studies →</a>}</div></article>)}</div></section>;
-}
-
-function SystemsDomains() {
-  return <section id="how-i-build" className="section principles"><Eyebrow>How I build</Eyebrow><h2>Four rules, with the numbers behind them.</h2><div className="principle-tiles">{systemsDomains.map(domain => <article className="principle-tile" key={domain.title}><div className="tile-stat"><strong>{domain.stat.value}</strong><span>{domain.stat.label}</span></div><h3>{domain.title}</h3><p>{domain.principle}</p><p className="tile-evidence">{domain.evidence.map((link, i) => <span key={link.href + link.label}>{i > 0 && " · "}<a href={link.href}>{link.label} →</a></span>)}</p></article>)}</div></section>;
+  return <section id="experience" className="section track-record"><Eyebrow>The Route</Eyebrow><h2 data-reveal><Words text="Experience" /></h2><div className="track-list">{experience.stops.filter(stop => !["apple-internship", "ph-technologies"].includes(stop.id)).map(stop => <article className="track-card" key={stop.id} data-reveal="fade"><div className="track-meta"><Logo stop={stop} /><span className="track-dates">{stop.dates}</span><strong>{stop.title}</strong><b>{stop.company}</b><small>{stop.city}</small></div><div className="track-content"><h3>{stop.summary}</h3>{stop.id === "amazon-platforms" && <a className="role-work-link" href="#work">Read the case studies →</a>}</div></article>)}</div><p className="earlier-roles">{earlierRoles}</p></section>;
 }
 
 function CaseStudyCard({ card, index }: { card: CaseStudy; index: number }) {
-  const i = index;
-  return <article className="case-study" id={card.id} key={card.id}><div className="case-study-index">0{i + 1}</div><div className="case-study-main"><p className="system-label">{card.label}</p><h3>{card.title}</h3>{card.context && <p className="case-study-context"><span className="case-label">TEAM CONTEXT</span><Emph text={card.context} /></p>}<div className="case-study-columns"><div><span className="case-label">THE CONSTRAINT</span><p><Emph text={card.problem} /></p></div><div className="case-study-hard-call"><span className="case-label">THE HARD CALL</span><p><Emph text={card.hardCall} /></p></div><div><span className="case-label">MY CONTRIBUTION</span><p><Emph text={card.contribution} /></p></div><div><span className="case-label">THE RESULT</span><p><Emph text={card.outcome} /></p></div></div>{card.aside && <aside className="case-study-aside"><span className="case-label">{card.aside.label}</span><p><Emph text={card.aside.text} /></p></aside>}{card.image && <figure className="case-study-figure"><img src={card.image.src} alt={card.image.alt} loading="lazy" /></figure>}<div className="case-tags">{card.pattern.split(" · ").map(tag => <span key={tag}>{tag}</span>)}</div>{card.related && <a className="role-work-link" href={card.related.url} target="_blank" rel="noreferrer">Read the write-up: {card.related.title} ↗</a>}</div></article>;
+  const sh = card.short;
+  return (
+    <article className="case-study" id={card.id} key={card.id} data-reveal>
+      <div className="case-study-index">0{index + 1}</div>
+      <div className="case-study-main">
+        <p className="system-label">{card.label}</p>
+        <h3>{sh.title}</h3>
+        <p className="case-who">For: {sh.who}</p>
+        <div className="sticky-row">
+          <div className="sticky sticky-yellow"><span className="sticky-label">Before</span><p>{sh.before}</p></div>
+          <div className="sticky sticky-blue"><span className="sticky-label">What I changed</span><p>{sh.change}</p></div>
+          <div className="sticky sticky-green"><span className="sticky-label">After</span><p className="sticky-big">{sh.result.value}</p><p>{sh.result.label}</p></div>
+        </div>
+        <details className="case-details">
+          <summary>Under the hood</summary>
+          <div className="case-details-body">
+            <p className="case-full-title">{card.title}</p>
+            {card.context && <p className="case-study-context"><span className="case-label">TEAM CONTEXT</span><Emph text={card.context} /></p>}
+            <div className="case-built"><span className="case-label">THE CONSTRAINT</span><p><Emph text={card.problem} /></p></div>
+            <div className="case-built"><span className="case-label">THE HARD CALL</span><p><Emph text={card.hardCall} /></p></div>
+            {card.tradeoff && <div className="case-built"><span className="case-label">THE TRADEOFF</span><p><Emph text={card.tradeoff} /></p></div>}
+            {card.cut && <div className="case-built"><span className="case-label">WHAT WE CUT</span><p><Emph text={card.cut} /></p></div>}
+            <div className="case-built"><span className="case-label">WHAT I BUILT</span><p><Emph text={card.contribution} /></p></div>
+            <div className="case-built"><span className="case-label">THE RESULT</span><p><Emph text={card.outcome} /></p></div>
+            {card.aside && <aside className="case-study-aside"><span className="case-label">{card.aside.label}</span><p><Emph text={card.aside.text} /></p></aside>}
+            {card.image && <figure className="case-study-figure"><img src={card.image.src} alt={card.image.alt} loading="lazy" /></figure>}
+            <div className="case-tags">{card.pattern.split(" · ").map(tag => <span key={tag}>{tag}</span>)}</div>
+            {card.related && <a className="role-work-link" href={card.related.url} target="_blank" rel="noreferrer">Read the write-up: {card.related.title} ↗</a>}
+          </div>
+        </details>
+      </div>
+    </article>
+  );
 }
 
 function FeaturedCaseStudies() {
-  return <section id="work" className="section featured-case-studies"><Eyebrow>{systemsWork.chapter}</Eyebrow><h2>{systemsWork.title}</h2><p className="section-sub">{systemsWork.sub}</p><div className="case-study-list">{systemsWork.cards.map((card, i) => <CaseStudyCard card={card} index={i} key={card.id} />)}</div><div className="also"><span className="case-label">Also</span><ul className="also-list">{systemsWork.also.map(item => <li key={item.title}><strong>{item.title}</strong><span>{item.line}</span></li>)}</ul></div></section>;
-}
-
-function Leadership() {
-  return <section id="leadership" className="section leadership"><Eyebrow>{leadership.chapter}</Eyebrow><h2>{leadership.title}</h2><ul className="leadership-list">{leadership.items.map(item => <li key={item}>{item}</li>)}</ul></section>;
-}
-
-function Stack() {
-  return <section className="section"><Eyebrow>Tools & languages</Eyebrow><h2>The implementation toolkit.</h2><div className="stack-list">{stack.map(row => <div className="stack-row" key={row.group}><strong>{row.group}</strong><span>{row.items}</span></div>)}</div></section>;
+  return <section id="work" className="section featured-case-studies"><Eyebrow>{systemsWork.chapter}</Eyebrow><h2 data-reveal><Words text={systemsWork.title} /></h2><p className="section-sub">{systemsWork.sub}</p><div className="case-study-list">{systemsWork.cards.map((card, i) => <CaseStudyCard card={card} index={i} key={card.id} />)}</div><div className="also"><span className="case-label">Also</span><ul className="also-list">{systemsWork.also.map(item => <li key={item.title}><strong>{item.title}</strong><span>{item.line}</span></li>)}</ul></div></section>;
 }
 
 function Story() {
-  const geoCities = [
-    { name: "Andhra Pradesh", coords: [16.5, 79.7] as [number, number] }, { name: "Chennai", coords: [13.1, 80.3] as [number, number] },
-    { name: "Philadelphia", coords: [40.0, -75.2] as [number, number] }, { name: "Sunnyvale", coords: [37.4, -122.0] as [number, number] },
-    { name: "San Diego", coords: [32.7, -117.2] as [number, number] }, { name: "Chandigarh", coords: [30.7, 76.8] as [number, number] },
-    { name: "Chennai", coords: [13.1, 80.3] as [number, number] }, { name: "Hyderabad", coords: [17.4, 78.5] as [number, number] },
-    { name: "Seattle", coords: [47.6, -122.3] as [number, number] },
-  ];
-  const routePoints = geoCities.map(city => city.coords);
   return (
     <section id="about" className="section">
       <Eyebrow>{story.chapter}</Eyebrow>
-      <h2>{story.title}</h2>
-      {story.paras.map((p, i) => <p key={i} className="prose">{p}</p>)}
-      <div className="geo-map" aria-label="Cities lived in, shown as a geographic route">
-        <MapContainer center={[30, 0]} zoom={2} minZoom={2} maxZoom={5} scrollWheelZoom={false} zoomControl={false}>
-          <TileLayer attribution='&copy; OpenStreetMap contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-          <Polyline positions={routePoints} pathOptions={{ color: "#2f9e7d", weight: 2, opacity: 0.72, dashArray: "5 7" }} />
-          {geoCities.map((city, i) => <CircleMarker key={`${city.name}-${i}`} center={city.coords} radius={3.5} pathOptions={{ color: "#2f9e7d", weight: 1.5, fillColor: "#2f9e7d", fillOpacity: 1 }} />)}
-        </MapContainer>
-      </div>
-      <div className="story-split">
-        <div>
-          <p className="prose">{story.approach}</p>
-          <p className="prose">{story.current}</p>
-        </div>
+      <h2 data-reveal><Words text={story.title} /></h2>
+      <div className="story-split" data-reveal="fade">
+        <div>{story.paras.map((p, i) => <p key={i} className="prose">{p}</p>)}</div>
         <figure className="story-photo"><img src={amazonPhoto} alt={story.photo.alt} loading="lazy" /><figcaption>{story.photo.caption}</figcaption></figure>
       </div>
-      <a className="role-work-link" href={story.workLink.url}>{story.workLink.label}</a>
     </section>
   );
 }
@@ -189,7 +219,7 @@ function Writing() {
   return (
     <section id="writing" className="section">
       <Eyebrow>{writing.chapter}</Eyebrow>
-      <h2>{writing.title}</h2>
+      <h2 data-reveal><Words text={writing.title} /></h2>
       <p className="section-sub">{writing.sub}</p>
       <div className="post-list">
         {published.map(p => (
@@ -220,10 +250,10 @@ function Building() {
   return (
     <section id="lab" className="section">
       <Eyebrow>{building.chapter}</Eyebrow>
-      <h2>{building.title}</h2>
+      <h2 data-reveal><Words text={building.title} /></h2>
       <div className="grid grid-2">
         {building.cards.map(c => (
-          <article key={c.name} className="card">
+          <article key={c.name} className="card" data-reveal="fade">
             <div className="tags">{c.tags.map(t => <span key={t} className="tag">{t}</span>)}</div>
             <h3>{c.name}</h3>
             <p>{c.desc}</p>
@@ -243,13 +273,16 @@ function Contact() {
   return (
     <footer id="contact" className="section contact">
       <Eyebrow>{contact.chapter}</Eyebrow>
-      <h2>{contact.title}</h2>
+      <h2 data-reveal><Words text={contact.title} /></h2>
       <p className="section-sub center">{contact.line}</p>
       <div className="links contact-links">
+        {identity.email && <a className="btn-sticky" href={mailHref}>Email me →</a>}
+        {identity.resume && <ResumeLink className="btn-primary">Download résumé</ResumeLink>}
         <a href={identity.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>
         <a href={identity.github} target="_blank" rel="noreferrer">GitHub ↗</a>
       </div>
       <p className="closing">{contact.closing}</p>
+      <p className="giant-name" data-reveal aria-hidden="true"><Words text="Akshaya" by="char" /></p>
     </footer>
   );
 }
@@ -259,11 +292,11 @@ function OffClock() {
   return (
     <section id="off-clock" className="section off-clock">
       <Eyebrow>{offClock.chapter}</Eyebrow>
-      <h2>{offClock.title}</h2>
+      <h2 data-reveal><Words text={offClock.title} /></h2>
       <p className="section-sub">{offClock.sub}</p>
       <div className="off-clock-grid">
         {offClock.cards.map(card => (
-          <article className="off-clock-card" key={card.title}>
+          <article className="off-clock-card" key={card.title} data-reveal="fade">
             {"image" in card && card.image && <div className="image-slot"><img src={images[card.image]} alt="" /></div>}
             <span className="off-clock-symbol" aria-hidden="true">{card.symbol}</span>
             <h3>{card.title}</h3>
@@ -277,6 +310,7 @@ function OffClock() {
 
 export default function App() {
   const slug = useRoute();
+  useMotion(slug);
   const post = slug ? writing.posts.find(p => p.slug === slug && !p.external) : null;
   useEffect(() => {
     // After the page renders, honour a deep link like #governance or #/writing/<slug>.
@@ -290,14 +324,9 @@ export default function App() {
       <Nav />
       <main>
         <Hero />
-        <Terminal />
-        <TechnicalProfile />
         <FeaturedCaseStudies />
-        <SystemsDomains />
-        <Stack />
-        <ExperienceTrackRecord />
-        <Leadership />
         <Building />
+        <ExperienceTrackRecord />
         <Writing />
         <Story />
         <OffClock />
