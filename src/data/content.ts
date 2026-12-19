@@ -12,6 +12,14 @@ export const identity = {
   linkedin: "https://www.linkedin.com/in/akshaya-jonnalagadda-00a30615a/",
   github: "https://github.com/Akshaya2612",
   welcome: "Welcome! Everything is figure-out-able.",
+  hello: "Hi, I'm Akshaya.",
+  headline: "I find the work people are stuck doing by hand, and make it simple.",
+  intro: "Seven years as an engineer at Amazon and SS&C. Now a master's student at UW Foster, moving into product management.",
+  roles: "Open to product management roles: summer 2027 internships and full-time from June 2027. Also open to software engineering.",
+  badge: "Open to PM roles, 2027!",
+  // Fill these in to switch on the "Email me" and "Download résumé" buttons. Put the PDF in public/ (e.g. public/resume.pdf).
+  email: "",
+  resume: "",
 };
 
 export const technicalProfile = {
@@ -37,7 +45,7 @@ export const systemsDomains: SystemsDomain[] = [
     summary: "Every new fulfillment site needed a hand-written config change, a code review, and a pipeline deploy in 13 services. I turned that into generated configuration: site setup from six weeks to two, one engineer-year a year back.",
     principle: "Automate the repeat, keep the judgment. When I automated site setup I kept the approval step on purpose, and reviewers have caught wrong assignments since.",
     practice: "Self-service workflows, configuration as code, metadata-driven onboarding, reusable infrastructure.",
-    stat: { value: "6 wk → 2 wk", label: "to set up a fulfillment center, with deploys down from 7–8 hours per service to minutes" },
+    stat: { value: "6 wk → 3 wk", label: "to set up a fulfillment center, with deploys down from 7–8 hours per service to minutes" },
     evidence: [
       { label: "Configuration as a platform", href: "#configuration-platform" },
       { label: "Code-to-config migration", href: "#code-to-config-migration" },
@@ -80,68 +88,126 @@ export type CaseStudy = {
   label: string;
   context?: string;
   problem: string;      // The constraint
-  hardCall: string;     // The hard call
+  hardCall: string;     // The hard call (shown as the DECISION sticky note)
+  tradeoff?: string;    // what the decision cost (long form)
+  cut?: string;         // what was deliberately dropped (long form)
+  // The 30-second version shown on the page. Everything else sits under "Under the hood".
+  short: {
+    title: string;        // the benefit, in the customer's words
+    who: string;          // who it was for
+    before: string;       // what hurt
+    change: string;       // what I changed
+    result: { value: string; label: string };
+  };
   contribution: string; // My contribution
   outcome: string;      // The result
   pattern: string;
   aside?: { label: string; text: string }; // optional implementation note, shown below the four columns
-  image?: { src: string; alt: string };    // optional diagram, a PNG under public/diagrams/
+  image?: { src: string; alt: string };    // optional diagram, an image under public/diagrams/
   related?: { title: string; url: string }; // Medium article, if any
 };
 
 export const systemsWork = {
   chapter: "Selected Systems",
-  title: "Selected engineering systems",
-  sub: "Three pieces of work in full: the constraint, the call I had to make, what I built, and what changed. Then the rest, in a line each.",
+  title: "What I've shipped",
+  sub: "Each one: who it was for, what was painful, and what changed for them.",
   cards: [
     {
       id: "configuration-platform",
+      short: {
+        title: "Warehouse launches in half the time",
+        who: "Teams launching new fulfillment centers",
+        before: "Every launch meant engineers hand-editing settings in 13 services, then a 7–8 hour deploy for each.",
+        change: "The settings now write themselves. A person only reviews and approves a short, one-line-per-site change.",
+        result: { value: "6 wk → 3 wk", label: "to get a new site ready" },
+      },
       kind: "engineering",
       title: "Configuration as a platform",
       label: "AMAZON / FULFILLMENT PLATFORM",
       context: "Part of a program to take manual configuration out of fulfillment-center launches across **51 AFT services**. I owned the **13** that use pod-based load balancing.",
       problem: "The system knew which pod a new site belonged to. Getting it there was manual: a hand-written config change, a code review, a change-management approval, and a **7–8 hour** pipeline deploy, per service. Sites got missed or misassigned, and changes collided with in-flight deployments.",
       hardCall: "**Move the assignment out of code into configuration, and keep the human approval.** With deploys this fast, the review is where a bad change gets stopped, so I made each one small: one per pod, only when that pod changes.",
+      tradeoff: "Kept a human review on every pod change, even with deploys down to minutes. That costs a reviewer's time, so each review is small: **one pod, one site per line**, auto-rejected after 7 days.",
+      cut: "The per-service code review, change-management ticket, and **7–8 hour** pipeline run for every launch.",
       contribution: "Automated configuration generation and deployment for 13 services, so a launch no longer needs a code review, an approval ticket, or a pipeline run per service. Designed the review loop: **regenerate on conflict or rejection, owning team approves, auto-reject after 7 days**. Built the diff view, one site per line.",
-      outcome: "**Fulfillment-center setup: about 6 weeks → about 2.** 10–20 launches a week, deploys and rollbacks in **minutes instead of 7–8 hours** per service, **one engineer-year a year** of manual work gone. Reviewers caught bad allocations and stale changes before they deployed.",
-      image: { src: "diagrams/review-loop.png", alt: "Review loop: a pod change generates a review; approval deploys in minutes; rejection, conflict, or seven days of silence regenerates it from the latest configuration." },
+      outcome: "**Fulfillment-center setup: about 6 weeks → 3.** 10–20 launches a week, deploys and rollbacks in **minutes instead of 7–8 hours** per service, **one engineer-year a year** of manual work gone. Reviewers caught bad allocations and stale changes before they deployed.",
+      image: { src: "diagrams/review-loop.svg", alt: "Review loop: a pod change generates a review; approval deploys in minutes; rejection, conflict, or seven days of silence regenerates it from the latest configuration." },
       pattern: "Configuration as data · maker-checker · reviewable diffs",
       related: { title: "Who is going to read this anyway?", url: "https://medium.com/@j.akshaya1997/who-is-going-to-read-this-anyway-5116ecd69c73" },
     },
     {
       id: "governance",
+      short: {
+        title: "Self-service, without the scary mistakes",
+        who: "Operations teams changing site addresses",
+        before: "Self-service was fast, until a workflow set up the wrong way broke something in production.",
+        change: "Two quick sign-offs: once when a workflow is created, and again before any change goes out.",
+        result: { value: "8 wk → 1 wk", label: "to set up and approve a workflow" },
+      },
       kind: "engineering",
       title: "Governance built into the path",
       label: "AMAZON / RELIABILITY / PLATFORM",
       context: "The second maker-checker system: a self-service workflow engine for configuration changes that downstream systems depend on, starting with **Quick Commerce launches and fulfillment-center address changes**.",
       problem: "Experts used to build each workflow in meetings; one took **up to 8 weeks**. Self-service fixed the wait and exposed a gap: a workflow was configured like the wrong type and **failed in production**, because nothing required a human look. Address changes in particular needed business context no automated check had.",
       hardCall: "**Self-service without giving up control.** Two gates: a new workflow is approved once before it can be published, and every run's inputs are approved before any data reaches a downstream system.",
+      tradeoff: "Two approval gates mean self-service still waits on an owner. In exchange, **nothing reaches a downstream system without sign-off**, and every decision is on record.",
+      cut: "Expert-built workflows assembled in meetings, which took **up to 8 weeks** each.",
       contribution: "With my team, built the engine: drag-and-drop workflows where each step is a downstream API call. I built the **form layer** that collects each step's inputs, and designed and built the **approvals framework** that routes new workflows and run inputs to the owners for sign-off.",
       outcome: "**Workflow creation and approval: 8 weeks → 1.** Every site address change across **Amazon's fulfillment and supply-chain tech orgs (AFT and SCOT)** now passes this gate; nothing reaches a downstream system until the owners sign off, and every decision is on record. Approvers caught wrong addresses before they propagated.",
       aside: { label: "Under the hood: the form layer", text: "The form renders each step's inputs from the workflow definition itself, so a new workflow needs no new UI. Every downstream API wanted different input types, fields depended on each other (one answer changed the options for the next), and the validation rules lived in different systems. The form pulls those together, with value checks and auto-population, so malformed input never reaches a reviewer." },
-      image: { src: "diagrams/two-gates.png", alt: "Two approval gates: once when a workflow is created, and on every run after the form validates the inputs." },
+      image: { src: "diagrams/two-gates.svg", alt: "Two approval gates: once when a workflow is created, and on every run after the form validates the inputs." },
       pattern: "Self-service workflows · approval gates · dynamic forms · auditability",
       related: { title: "Who is going to read this anyway?", url: "https://medium.com/@j.akshaya1997/who-is-going-to-read-this-anyway-5116ecd69c73" },
     },
     {
       id: "code-to-config-migration",
+      short: {
+        title: "40 workflows moved, without forcing anyone",
+        who: "Teams who owned the old workflows",
+        before: "Nobody wanted to move until the new platform could do everything the old code did.",
+        change: "I found what was missing, built it first, and wrote a manual teams could follow on their own.",
+        result: { value: "3–4 h → 3–4 min", label: "per registry change" },
+      },
       kind: "product",
       title: "Forty workflows, from code to configuration",
       label: "AMAZON / PLATFORM MIGRATION",
       context: "Site-launch workflows were hand-written code. The platform was moving to a shared invocation layer that reads **endpoints, request bodies, validations, and auto-fill rules from JSON configuration**, so a new workflow needs no new code.",
       problem: "**About 40 workflows** to move, owned by my team and others. Users would not move until the platform could do everything their code did. Maintainers could not support configuration they had no tools to edit.",
       hardCall: "**Treat it as a product, not a rewrite.** Find the gaps that would make teams say no, build those first, and hand every team a manual they could follow without me in the room.",
+      tradeoff: "Building the missing features first made the early numbers slower: **5 of ~40** workflows had moved when I left. But teams had a reason to move and a manual to follow.",
+      cut: "A straight rewrite of each workflow in new code.",
       contribution: "Wrote the migration manuals: steps, dependencies, code changes, checklist, acceptance criteria. Catalogued every validation and auto-fill rule buried in code. Identified and built the missing features: **diff screens, create/update/delete tagging, and the service registry portal** where the configuration is added, front to back.",
       outcome: "The registry portal took a change from **3–4 hours of developer time to 3–4 minutes of self-service** across **800+ services**, and ended the ~10 incidents a month from hand edits. **5 of ~40 workflows** had migrated when I left; the migration continues without me, which was the point.",
       pattern: "Platform migration · requirements · enablement · self-service",
     },
+    {
+      id: "medic-no-code-cht",
+      kind: "product",
+      title: "No-code health forms, with a clinician's sign-off",
+      label: "HACKATHON / AWS BREAKING BARRIERS 2026 / MEDIC",
+      context: "Three days, a team of seven, for **Medic**, steward of the Community Health Toolkit: **182,000+ community health workers in 24 countries**. I wrote the design doc, gave the day-3 pitch, and wrote the handover README.",
+      problem: "A five-minute label fix to a health worker's form waited **weeks to months**: a chain of non-technical handoffs, clinician feedback by email, and a developer at the end. A dropped pair of brackets once passed every check and would have widened who sees **11 of 24 forms**.",
+      hardCall: "**AI drafts, code builds, people sign.** The AI turns a guideline into an editable table. Code, not the AI, builds the form from the signed table. A program officer and a clinician sign every exact version before IT can release it.",
+      tradeoff: "Every edit, the clinician's included, creates a new version that needs both signatures again. Slower than editing in place, but what the signers saw is exactly what ships.",
+      cut: "Rollback, more than one pathway, voice and handwritten inputs, and translations. The MVP took **one WHO guideline and one pathway**: child cough and fast breathing.",
+      contribution: "Wrote the design doc the team built against: business requirements, approval and release rules, and guardrails, agreed with Medic on day one. Gave the day-3 pitch and wrote the handover README.",
+      outcome: "**Won the Medic Mobile track**, one of four finalists.",
+      pattern: "Requirements · AI with human sign-off · maker-checker · scope control",
+      short: {
+        title: "Health form changes without a developer",
+        who: "Clinicians and program officers at Medic",
+        before: "A five-minute fix to a health worker's form took weeks to months to reach their phones.",
+        change: "AI drafts the change, a clinician signs off, and nothing ships that a person didn't approve.",
+        result: { value: "Track winner", label: "Medic Mobile track, top 4" },
+      },
+    },
   ] as CaseStudy[],
   also: [
-    { title: "An AI assistant that got smaller on purpose", line: "We wanted something AI on the page. I wrote the requirements for a workflow assistant; they were too ambitious, so we scaled down to answering operators' questions from live system data. An intern built it under my direction; rollout was underway when I left." },
-    { title: "Full continuous deployment", line: "Wrote the acceptance criteria, then led 10 engineers through it: integration test coverage 5% → 95%, release waits 2 weeks → under a day." },
-    { title: "Site launches in the EU and Japan", line: "Rebuilt cross-region connectivity so last-mile site launches could leave North America: 31 EU sites live, 30% space savings, 15% throughput gain." },
-    { title: "Production-equivalent test environments", line: "10 test sites for last-mile services in 2024, aimed at the 46% of bad deployments that had been causing incidents." },
-    { title: "Pascal/Delphi to React, at SS&C", line: "Chose React over Vue after a proof of concept; the web version was 70% more responsive and development turnaround improved 60%." },
+    { title: "An AI assistant that got smaller on purpose", line: "Scoped an ambitious workflow assistant down to answering operators' questions from live system data." },
+    { title: "Full continuous deployment", line: "Led 10 engineers there: test coverage 5% → 95%, release waits 2 weeks → under a day." },
+    { title: "Site launches in the EU and Japan", line: "Rebuilt cross-region connectivity: 31 EU sites live, 30% space savings." },
+    { title: "Production-equivalent test environments", line: "10 test sites, aimed at the 46% of bad deployments causing incidents." },
+    { title: "Pascal/Delphi to React, at SS&C", line: "Picked React after a proof of concept: 70% more responsive." },
   ],
 };
 
@@ -233,7 +299,7 @@ export const writing = {
 // -------- currently building --------
 export const building = {
   chapter: "The Lab",
-  title: "Currently Building",
+  title: "Weekend rabbit holes, now with live demos.",
   cards: [
     {
       name: "Tiny Transformers, Big Personalities",
@@ -282,6 +348,8 @@ export type Experience = {
   signals?: string[];
 };
 
+export const earlierRoles = "Earlier: Internship Trainee at Apple (2018–2019) and Data Science Intern at PH Technologies (2018).";
+
 export const experience = {
   chapter: "The Route",
   title: "Professional Experience",
@@ -296,20 +364,8 @@ export const experience = {
       city: "Seattle",
       summary: "Adding product, data, and strategy coursework to seven years of engineering.",
       owned: "Coursework in machine learning applications, data mining and analytics, technology project leadership, and IT strategy.",
-      proof: ["MS in Management Information Systems, expected June 2027", "Trained sub-one-million-parameter transformers from scratch and published the results with a live demo", "Head of Strategy on the Foster Specialty Masters Committee"],
+      proof: ["MS in Management Information Systems, expected June 2027", "Trained sub-one-million-parameter transformers from scratch and published the results with a live demo"],
       impact: "The next leg: pairing technical depth with the judgment to ask what teams actually need before building.",
-    },
-    {
-      id: "specialty-masters-committee",
-      logo: "uw-foster.svg",
-      company: "UW Foster Specialty Masters Committee",
-      title: "Head of Strategy",
-      dates: "2026 - Present",
-      city: "Seattle",
-      summary: "Moved the committee's event and article publishing to a UW-managed site, so members can publish without touching code.",
-      owned: "Committee strategy and priorities, plus co-maintaining the committee website.",
-      proof: ["Moved event and article publishing off a code-only site onto a UW-managed platform", "Members can now post events and articles themselves, with no developer in the loop", "Co-maintain the committee website's front end"],
-      impact: "Removed the developer bottleneck on committee publishing.",
     },
     {
       id: "amazon-platforms",
@@ -377,8 +433,8 @@ export const experience = {
 
 export const contact = {
   chapter: "The Next Adventure",
-  title: "Let's Make Things Click.",
-  line: "If your team is untangling complex systems, or just wants to debate board game strategy, let's talk.",
+  title: "Let's talk.",
+  line: "Hiring for product, or just want to compare notes on board games? I'd love to hear from you.",
   closing: "Next chapter starts at your team.",
 };
 
@@ -390,6 +446,6 @@ export const offClock = {
     { symbol: "✦", title: "Bake without a recipe", text: "A little intuition, a little controlled chaos, and usually something worth sharing.", image: "cookies" },
     { symbol: "◈", title: "Learn the rulebook", text: "I read board game rulebooks for fun. Snacks and a little friendly competition help too.", image: "board_game" },
     { symbol: "↗", title: "Read the map", text: "Transit maps, city histories, and the quiet logic behind how people move.", image: "travelling" },
-    { symbol: "⌁", title: "Keep reading", text: "Books, science, and rabbit holes that turn a five-minute question into an evening.", image: "reading" },
+    { symbol: "⌁", title: "Keep reading", text: "Books, science, and questions that turn a five-minute read into an evening.", image: "reading" },
   ],
 };
