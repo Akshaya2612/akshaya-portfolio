@@ -651,3 +651,6 @@ iframe.project-preview { height: 450px; background: #fff; }
 .motion .case-study:not(.is-in) .case-sketch { opacity: 0; }
 .motion .case-study.is-in .case-sketch { animation: fade-up .6s ease .2s backwards; }
 @media (max-width: 760px) { .case-head { grid-template-columns: 1fr; gap: .8rem; } .case-sketch { width: 15rem; } }
+.case-head { align-items: center; }
+.case-sketch { width: 15.5rem; justify-self: end; margin-right: -.6rem; }
+@media (max-width: 760px) { .case-sketch { justify-self: start; margin-right: 0; } }
