@@ -14,8 +14,8 @@ export const identity = {
   welcome: "Welcome! Everything is figure-out-able.",
   hello: "Hi, I'm Akshaya.",
   headline: "What's the deal with workarounds? There's a spreadsheet, there's a script, but not a real fix.",
-  punch: "I find those, and make them simpler.",
-  intro: "Seven years as an engineer at Amazon and SS&C. Now a master's student at UW Foster, adding product thinking to the engineering.",
+  punch: "I find those, and fix them without yada-yada-ing the hard part.",
+  intro: "Seven years as an engineer at Amazon and SS&C. Now a master's student at UW Foster, where my engineering and product worlds are colliding.",
   roles: "Open to product management and software engineering roles: summer 2027 internships and full-time from June 2027.",
   badge: "Open to PM & SDE roles, 2027!",
   // Fill these in to switch on the "Email me" and "Download résumé" buttons. Put the PDF in public/ (e.g. public/resume.pdf).
