@@ -135,6 +135,7 @@ function Hero() {
       <div className="hero-copy">
         <p className="hero-hello">{identity.hello}</p>
         <h1 data-reveal><Words text={identity.headline} /></h1>
+        <p className="hero-punch">{identity.punch}</p>
         <p className="hero-intro">{identity.intro}</p>
         <div className="hero-ctas">
           <ResumeLink className="btn-primary">Download résumé</ResumeLink>

@@ -637,3 +637,7 @@ section[id], footer[id], header[id] { scroll-margin-top: 4.5rem; }
 .track-record { max-width: var(--wide); background: transparent; }
 .also { margin-top: 2rem; }
 .also > .case-label { font-family: "Caveat", cursive; font-size: 1.6rem; font-weight: 700; letter-spacing: 0; color: var(--accent); }
+.hero h1 { max-width: 21ch; }
+.hero-punch { margin: -.2rem 0 1rem; font-family: "Caveat", cursive; font-weight: 700; font-size: 2rem; line-height: 1.1; color: var(--accent); }
+.hero h1 { font-size: clamp(2rem, 4.2vw, 2.85rem); max-width: 23ch; }
+@media (max-width: 760px) { .hero-badge { white-space: normal; width: max-content; max-width: 10.5rem; left: 100%; bottom: 25%; line-height: 1.1; } }
