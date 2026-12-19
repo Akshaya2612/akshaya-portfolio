@@ -307,7 +307,7 @@ export const building = {
       desc: "Small transformer models trained on dialogue, to see how much personality fits in a model that trains on one GPU.",
       how: "PyTorch · custom tokenization · character-level and BPE experiments",
       tags: ["AI/ML", "From scratch"],
-      embed: "https://akshayagpt-tiny-dialogue-1-character.static.hf.space",
+      embed: "https://akshayagpt-tiny-dialogue-3-seinfeld.static.hf.space",
       links: [
         { label: "Write-up", url: "https://medium.com/@j.akshaya1997/i-shrunk-nanogpt-below-one-million-parameters-4bdd72f58737" }, 
         { label: "GitHub", url: "https://github.com/Akshaya2612/tiny-dialogue-lab" },   
