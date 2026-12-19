@@ -307,7 +307,7 @@ export const building = {
       desc: "Small transformer models trained on dialogue, to see how much personality fits in a model that trains on one GPU.",
       how: "PyTorch · custom tokenization · character-level and BPE experiments",
       tags: ["AI/ML", "From scratch"],
-      embed: "https://huggingface.co/spaces/akshayaGPT/tiny-dialogue-1-character",
+      embed: "https://akshayagpt-tiny-dialogue-1-character.static.hf.space",
       links: [
         { label: "Write-up", url: "https://medium.com/@j.akshaya1997/i-shrunk-nanogpt-below-one-million-parameters-4bdd72f58737" }, 
         { label: "GitHub", url: "https://github.com/Akshaya2612/tiny-dialogue-lab" },   
@@ -318,7 +318,7 @@ export const building = {
       desc: "Play a few seconds of any song and get ten songs from a catalog of 273,000+ tracks that sound like it: same groove, tempo feel, and texture, from the audio alone. Our first model quietly learned tempo instead of sound, so we retrained it on harder pairs and genre agreement went from 0.32 to 0.48.",
       how: "MERT audio embeddings · trained PyTorch head · FAISS search · Gradio on Hugging Face",
       tags: ["AI/ML", "Team project"],
-      embed: "https://huggingface.co/spaces/akshayaGPT/beat-recommender",
+      embed: "https://akshayagpt-beat-recommender.hf.space",
       links: [
         { label: "Live demo", url: "https://huggingface.co/spaces/akshayaGPT/beat-recommender" },
         { label: "GitHub", url: "https://github.com/Akshaya2612/Beat-Recommender" },
