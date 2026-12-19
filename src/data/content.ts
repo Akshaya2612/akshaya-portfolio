@@ -13,7 +13,7 @@ export const identity = {
   github: "https://github.com/Akshaya2612",
   welcome: "Welcome! Everything is figure-out-able.",
   hello: "Hi, I'm Akshaya.",
-  headline: "I look for the bottlenecks that make people's work harder, and make it simpler.",
+  headline: "I go full Sherlock on the bottlenecks that make people's work harder, then make it all simpler.",
   intro: "Seven years as an engineer at Amazon and SS&C. Now a master's student at UW Foster, adding product thinking to the engineering.",
   roles: "Open to product management and software engineering roles: summer 2027 internships and full-time from June 2027.",
   badge: "Open to PM & SDE roles, 2027!",
