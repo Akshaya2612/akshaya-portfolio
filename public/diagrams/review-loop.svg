@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 320" font-family="Geist, 'Helvetica Neue', Arial, sans-serif" font-size="17" fill="#1c1e24">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5c6070"/></marker>
+  </defs>
+  <rect width="980" height="320" fill="#ffffff"/>
+  <g stroke="#1c1e24" stroke-width="2" fill="#faf8f4">
+    <rect x="20" y="128" width="160" height="70" rx="6"/>
+    <rect x="240" y="128" width="160" height="70" rx="6"/>
+    <path d="M540 63 L620 143 L540 223 L460 143 Z" fill="#eef0fd" stroke="#4148b8"/>
+    <rect x="770" y="40" width="190" height="70" rx="6" fill="#dcf3e3" stroke="#1f8a4c"/>
+    <rect x="770" y="190" width="190" height="80" rx="6" fill="#fdf3b8" stroke="#8a6d1a"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="100" y="159">Partition</text><text x="100" y="181">changes</text>
+    <text x="320" y="159">Review</text><text x="320" y="181">generated</text>
+    <text x="540" y="149" fill="#4148b8" font-weight="600">Approved?</text>
+    <text x="865" y="70">Deploy in</text><text x="865" y="92">minutes</text>
+    <text x="865" y="222">Regenerate from</text><text x="865" y="244">latest config</text>
+  </g>
+  <g stroke="#5c6070" stroke-width="2" fill="none" marker-end="url(#ah)">
+    <path d="M180 163 L236 163"/>
+    <path d="M400 163 L456 148"/>
+    <path d="M610 118 C 670 90, 700 78, 766 76"/>
+    <path d="M608 168 C 670 200, 700 215, 766 225"/>
+    <path d="M800 270 C 700 315, 400 315, 330 202"/>
+  </g>
+  <g font-size="15" fill="#5c6070" text-anchor="middle">
+    <text x="690" y="78">yes</text>
+    <text x="680" y="232">rejected, conflict,</text>
+    <text x="680" y="250">or 7 days silent</text>
+  </g>
+</svg>
