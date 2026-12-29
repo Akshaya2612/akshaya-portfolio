@@ -656,3 +656,7 @@ iframe.project-preview { height: 450px; background: #fff; }
 @media (max-width: 760px) { .case-sketch { justify-self: start; margin-right: 0; } }
 .case-sketch .sk-tiny { font-family: "Caveat", cursive; font-weight: 700; font-size: 13px; fill: var(--muted); }
 .case-sketch .sk-code { font-family: "JetBrains Mono", monospace; font-size: 7px; fill: #5c6070; }
+
+/* A document linked from a case study (e.g. the PRFAQ), right under the sticky notes */
+.case-doc-link { display: inline-block; margin: .9rem 0 .2rem; padding: .5rem 1rem; border: 1.5px solid var(--accent); border-radius: 999px; color: var(--accent); font-weight: 600; font-size: .9rem; text-decoration: none; transition: background .2s, color .2s; }
+.case-doc-link:hover { background: var(--accent); color: #fff; }

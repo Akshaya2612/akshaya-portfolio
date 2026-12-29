@@ -163,7 +163,7 @@ function ExperienceTrackRecord() {
 }
 
 // Small hand-drawn before/after sketches for the case studies. Drawn inline so they use the page's handwriting font.
-type SketchKind = "warehouse" | "gates" | "migration" | "medic";
+type SketchKind = "warehouse" | "gates" | "migration" | "medic" | "beats";
 const INK = "#2b2d33", RED = "#b85a22", GREEN = "#1f8a4c", DGREEN = "#1f4a2e", YEL = "#fdf3b8", MINT = "#dcf3e3", BLUE = "#dcecfb";
 
 function SketchBefore({ kind }: { kind: SketchKind }) {
@@ -188,6 +188,14 @@ function SketchBefore({ kind }: { kind: SketchKind }) {
     return <>{[[12, 52, -8], [34, 40, 6], [58, 54, -3], [82, 38, 9], [104, 52, -6], [46, 66, 4], [72, 66, -9]].map(([x, y, r], i) =>
       <g key={i} transform={`rotate(${r} ${x + 11} ${y + 13})`}><path d={`M${x} ${y} h16 l6 6 v20 h-22 z`} fill="#fff" stroke={INK} strokeWidth="1.3" /><text x={x + 3} y={y + 18} className="sk-code">{"</>"}</text></g>)}
       <text x="22" y="34" className="sk-tiny">×40</text>
+    </>;
+  }
+  if (kind === "beats") {
+    // the same few big stars, served again and again
+    return <>
+      {[[14, 36, -6], [52, 30, 4], [90, 38, -3], [33, 66, 5], [71, 66, -5]].map(([x, y, r], i) =>
+        <g key={i} transform={`rotate(${r} ${x + 14} ${y + 12})`}><rect x={x} y={y} width="28" height="24" rx="3" fill={YEL} stroke={INK} strokeWidth="1.3" /><path d={`M${x + 14} ${y + 5} l2.4 5 l5.4 .6 l-4 3.7 l1.1 5.3 l-4.9 -2.7 l-4.9 2.7 l1.1 -5.3 l-4 -3.7 l5.4 -.6 z`} fill={RED} stroke={RED} strokeWidth=".6" strokeLinejoin="round" /></g>)}
+      <text x="108" y="84" className="sk-tiny">↻</text>
     </>;
   }
   // medic: corrections bouncing back and forth by email
@@ -218,6 +226,14 @@ function SketchAfter({ kind }: { kind: SketchKind }) {
       <g transform="rotate(6 268 62)"><rect x="256" y="44" width="22" height="30" rx="2" fill={BLUE} stroke={INK} strokeWidth="1.4" /><path d="M261 52 h12 M261 58 h12 M261 64 h8" stroke={INK} strokeWidth="1.1" strokeLinecap="round" /></g>
     </>;
   }
+  if (kind === "beats") {
+    // two waveforms that match, with a check
+    return <>
+      <path d="M204 48 l6 -8 l6 14 l6 -18 l6 22 l6 -14 l6 8 l6 -6" fill="none" stroke="var(--accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M204 72 l6 -8 l6 14 l6 -18 l6 22 l6 -14 l6 8 l6 -6" fill="none" stroke={GREEN} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <g transform="rotate(6 268 60)"><circle cx="268" cy="60" r="11" fill={MINT} stroke={GREEN} strokeWidth="2" /><path d="M262 60 l4 5 l8 -9" fill="none" stroke={GREEN} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></g>
+    </>;
+  }
   // medic: a signed change landing on a health worker's phone
   return <>
     <rect x="232" y="32" width="30" height="54" rx="5" fill="#fff" stroke={INK} strokeWidth="1.5" />
@@ -231,6 +247,7 @@ const SKETCH_TEXT: Record<SketchKind, { aria: string; before: [string, string]; 
   warehouse: { aria: "Before: 13 services, each edited by hand. After: one small review to approve.", before: ["13 hand edits,", "7–8 h deploy each"], after: ["1 short review,", "then go"] },
   gates: { aria: "Before: a workflow went straight to production and broke it. After: the same workflow with two approval stamps.", before: ["straight to prod,", "and it broke"], after: ["two quick", "sign-offs"] },
   migration: { aria: "Before: a messy pile of about 40 workflows written as code. After: tidy configuration cards and a manual.", before: ["~40 workflows", "stuck in code"], after: ["config + a", "manual"] },
+  beats: { aria: "Before: the same few popular artists, served again and again. After: two waveforms that match, picked by sound alone.", before: ["the same big", "artists, again"], after: ["matched by", "sound alone"] },
   medic: { aria: "Before: corrections bouncing back and forth by email for weeks. After: a clinician signs and the change ships.", before: ["email loops,", "weeks to months"], after: ["clinician signs,", "then it ships"] },
 };
 
@@ -275,6 +292,7 @@ function CaseStudyCard({ card, index }: { card: CaseStudy; index: number }) {
           <div className="sticky sticky-blue"><span className="sticky-label">What I changed</span><p>{sh.change}</p></div>
           <div className="sticky sticky-green"><span className="sticky-label">After</span><p className="sticky-big">{sh.result.value}</p><p>{sh.result.label}</p></div>
         </div>
+        {card.doc && <a className="case-doc-link" href={card.doc.url} target="_blank" rel="noreferrer">{card.doc.label} →</a>}
         <details className="case-details">
           <summary>Under the hood</summary>
           <div className="case-details-body">

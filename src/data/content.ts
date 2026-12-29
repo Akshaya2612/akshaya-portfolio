@@ -99,8 +99,9 @@ export type CaseStudy = {
     before: string;       // what hurt
     change: string;       // what I changed
     result: { value: string; label: string };
-    sketch?: "warehouse" | "gates" | "migration" | "medic"; // small before/after drawing next to the title
+    sketch?: "warehouse" | "gates" | "migration" | "medic" | "beats"; // small before/after drawing next to the title
   };
+  doc?: { label: string; url: string }; // a document shown right under the sticky notes, e.g. a PRFAQ
   contribution: string; // My contribution
   outcome: string;      // The result
   pattern: string;
@@ -206,6 +207,29 @@ export const systemsWork = {
         result: { value: "Track winner", label: "Medic Mobile track, top 4" },
         sketch: "medic",
       },
+    },
+    {
+      id: "beat-recommender",
+      kind: "product",
+      title: "Sounds Like This: finding songs by sound, as a Spotify feature",
+      label: "TEAM PROJECT / BEAT RECOMMENDER / PRFAQ",
+      context: "A team project: a song recommender that works from the audio alone, over a catalog of **273,000+** tracks. The idea and the sound-matching model were mine; Santiago built the hit-prediction analysis.",
+      problem: "Recommendations follow what people already play, so a song that sounds right but hasn't caught on rarely gets a turn. Across **29,997** songs, how popular a song is barely relates to how popular its ten closest-sounding songs are (Spearman **0.12**).",
+      hardCall: "**Let the sound decide, and fix the model when it took a shortcut.** Our first trained model learned tempo and little else: tempo agreement rose from **0.34 to 0.83** while genre agreement fell. I retrained it on songs grouped by tempo, plus same-artist and noisy examples.",
+      tradeoff: "Matching on audio alone gives up personalization: everyone who starts from the same song gets the same ten matches. In exchange, a small artist competes on sound, exactly like a hit.",
+      cut: "Naming the song that's playing, personalized re-ranking, and podcasts. All out of scope in the PRFAQ.",
+      contribution: "Built the matching: **MERT** audio embeddings, a trained PyTorch head, and **FAISS** search, served as a live demo on Hugging Face. Then wrote the PRFAQ that turns it into two filters in Spotify's More like this tab, with a prioritized MVP requirements table.",
+      outcome: "**Genre agreement among the ten matches: 0.32 → 0.48** after retraining. A demo anyone can try, and a PRFAQ with a **17-item** requirements table.",
+      pattern: "PRFAQ · requirements · ML evaluation · audio embeddings",
+      short: {
+        title: "Find songs by how they sound, not by who's popular",
+        who: "Listeners and DJs looking for their next song",
+        before: "Asking for \"more like this\" mostly brings back the artists everyone already plays.",
+        change: "A model that matches songs on the audio alone, then a PRFAQ that makes it a Spotify feature.",
+        result: { value: "273,000+", label: "songs, matched by sound alone" },
+        sketch: "beats",
+      },
+      doc: { label: "Read the PRFAQ (PDF)", url: "beat-recommender-prfaq.pdf" },
     },
   ] as CaseStudy[],
   also: [
@@ -327,6 +351,7 @@ export const building = {
       links: [
         { label: "Live demo", url: "https://huggingface.co/spaces/akshayaGPT/beat-recommender" },
         { label: "GitHub", url: "https://github.com/Akshaya2612/Beat-Recommender" },
+        { label: "PRFAQ", url: "beat-recommender-prfaq.pdf" },
       ],
     },
     // Add the next project here. Ship it with a real link or not at all.
